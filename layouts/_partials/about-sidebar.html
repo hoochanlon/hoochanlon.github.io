@@ -1,68 +1,81 @@
 {{- $profile := .Params.profile | default dict -}}
-{{- $image := $profile.image | default "" -}}
-{{- $alt := $profile.imageAlt | default "Profile" -}}
+{{- $photo := $profile.image | default "" -}}
+{{- $photoAlt := $profile.imageAlt | default "Profile" -}}
 {{- $name := $profile.name | default "" -}}
 {{- $handle := $profile.handle | default "" -}}
 {{- $handleUrl := $profile.handleUrl | default "" -}}
 {{- $role := $profile.role | default "" -}}
 {{- $links := $profile.links | default slice -}}
 {{- $track := $profile.track | default dict -}}
+{{- $cover := $track.cover | default "" -}}
 {{- $audio := $track.audio | default "" -}}
-{{- $trackTitle := $track.title | default $alt -}}
+{{- $trackTitle := $track.title | default $photoAlt -}}
 {{- $trackArtist := $track.artist | default "" -}}
 {{- $webp := .Site.Params.enableImageWebp | default true -}}
-{{- $isPlayable := ne $audio "" -}}
 
-{{- $file := strings.TrimPrefix "/" $image -}}
-{{- $img := false -}}
-{{- $isStaticCover := strings.HasPrefix $image "/music/" -}}
-{{- if not $isStaticCover -}}
-  {{- $img = .Resources.GetMatch $file -}}
-  {{- if and (not $img) .File -}}
-    {{- $img = resources.Get (path.Join .File.Dir $file) -}}
-  {{- end -}}
-  {{- if not $img -}}
-    {{- $img = resources.Get $file -}}
+{{/* visual: album | photo。未写时按封面路径推断，避免旧 front matter 失效 */}}
+{{- $mode := $profile.visual | default "" | lower -}}
+{{- if and (ne $mode "album") (ne $mode "photo") -}}
+  {{- if or (strings.HasPrefix $photo "/music/") (and $cover $audio) -}}
+    {{- $mode = "album" -}}
+  {{- else -}}
+    {{- $mode = "photo" -}}
   {{- end -}}
 {{- end -}}
+{{- $useAlbum := eq $mode "album" -}}
+{{- $image := cond $useAlbum ($cover | default $photo) $photo -}}
+{{- $alt := cond $useAlbum $trackTitle $photoAlt -}}
+{{- $isPlayable := and $useAlbum (ne $audio "") -}}
+{{- $altImage := $profile.altImage | default "" -}}
+{{- $img := partial "functions/resolve-image.html" (dict "page" . "path" $image) -}}
+{{- $altImg := partial "functions/resolve-image.html" (dict "page" . "path" $altImage) -}}
+{{- $canMorph := and (not $useAlbum) (or $altImg $altImage) -}}
+{{- $photoPartial := dict "img" $img "path" $image "alt" $alt "class" "about-profile-image" "webp" $webp -}}
 
 <div class="about-sidebar-right">
   {{- if or $img $image -}}
-    <figure class="about-profile-image{{ if $isPlayable }} about-profile-image--playable{{ end }}">
-      {{- if $isPlayable -}}
-        <button
-          type="button"
-          class="about-profile-play"
-          aria-label="播放 {{ $trackTitle }}"
-          data-about-play
-        >
-      {{- end -}}
-      {{- if $img -}}
-        {{ partial "picture.html" (dict "img" $img "alt" $alt "class" "about-profile-image" "lazy" false "webp" $webp) }}
-      {{- else -}}
-        <img src="{{ $image }}" alt="{{ $alt }}" />
-      {{- end -}}
-      {{- if $isPlayable -}}
-          <span class="about-profile-play__badge" aria-hidden="true">
-            <svg class="about-profile-play__ring" viewBox="0 0 36 36">
-              <circle class="about-profile-play__ring-track" cx="18" cy="18" r="15.5"></circle>
-              <circle class="about-profile-play__ring-value" cx="18" cy="18" r="15.5" data-about-progress></circle>
-            </svg>
-            <svg class="about-profile-play__icon about-profile-play__icon--play" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z"/>
-            </svg>
-            <svg class="about-profile-play__icon about-profile-play__icon--pause" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
-            </svg>
+    <figure class="about-profile-image{{ if $isPlayable }} about-profile-image--playable{{ end }}{{ if $canMorph }} about-profile-image--morph{{ end }}">
+      {{- if $canMorph -}}
+        <div class="about-profile-morph">
+          <span class="about-profile-morph__base">
+            {{ partial "about-profile-photo.html" $photoPartial }}
           </span>
-        </button>
-        <audio
-          class="about-profile-audio"
-          src="{{ $audio }}"
-          preload="metadata"
-          data-title="{{ $trackTitle }}"
-          {{ with $trackArtist }}data-artist="{{ . }}"{{ end }}
-        ></audio>
+          <span class="about-profile-morph__alt" aria-hidden="true">
+            {{ partial "about-profile-photo.html" (dict "img" $altImg "path" $altImage "alt" "" "class" "about-profile-image" "webp" $webp) }}
+          </span>
+        </div>
+      {{- else -}}
+        {{- if $isPlayable -}}
+          <button
+            type="button"
+            class="about-profile-play"
+            aria-label="播放 {{ $trackTitle }}"
+            data-about-play
+          >
+        {{- end -}}
+        {{ partial "about-profile-photo.html" $photoPartial }}
+        {{- if $isPlayable -}}
+            <span class="about-profile-play__badge" aria-hidden="true">
+              <svg class="about-profile-play__ring" viewBox="0 0 36 36">
+                <circle class="about-profile-play__ring-track" cx="18" cy="18" r="15.5"></circle>
+                <circle class="about-profile-play__ring-value" cx="18" cy="18" r="15.5" data-about-progress></circle>
+              </svg>
+              <svg class="about-profile-play__icon about-profile-play__icon--play" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg class="about-profile-play__icon about-profile-play__icon--pause" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+              </svg>
+            </span>
+          </button>
+          <audio
+            class="about-profile-audio"
+            src="{{ $audio }}"
+            preload="metadata"
+            data-title="{{ $trackTitle }}"
+            {{ with $trackArtist }}data-artist="{{ . }}"{{ end }}
+          ></audio>
+        {{- end -}}
       {{- end -}}
     </figure>
   {{- end -}}

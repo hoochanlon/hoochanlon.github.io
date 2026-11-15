@@ -45,6 +45,8 @@
   --page-about-image-rotation: 3deg;
   --page-about-image-hover-offset: -4px;
   --page-about-image-transition: 0.35s ease;
+  --page-about-morph-duration: 0.9s;
+  --page-about-morph-easing: cubic-bezier(0.22, 0.61, 0.36, 1);
   --page-about-identity-gap: 0.28rem;
   --page-about-identity-name-font-family: "平方仿毛体草书 常规", "LXGW WenKai Screen", "LXGW WenKai", "STKaiti", "KaiTi", serif;
   --page-about-identity-handle-font-family: "Parisienne", cursive;

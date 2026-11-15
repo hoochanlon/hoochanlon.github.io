@@ -1,0 +1,16 @@
+{{- $page := .page -}}
+{{- $path := .path | default "" -}}
+{{- $file := strings.TrimPrefix "/" $path -}}
+{{- $img := false -}}
+{{- if and $path (not (strings.HasPrefix $path "/music/")) -}}
+  {{- with $page -}}
+    {{- $img = .Resources.GetMatch $file -}}
+    {{- if and (not $img) .File -}}
+      {{- $img = resources.Get (path.Join .File.Dir $file) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $img -}}
+    {{- $img = resources.Get $file -}}
+  {{- end -}}
+{{- end -}}
+{{ return $img }}

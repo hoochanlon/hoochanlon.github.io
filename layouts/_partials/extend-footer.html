@@ -24,11 +24,17 @@
   <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
 {{ end }}
 
-{{/* 关于页封面点击播放本地单曲 */}}
+{{/* 关于页：仅专辑模式加载封面播放器 */}}
 {{ if eq .Layout "about" }}
-  {{ with resources.Get "js/about-profile-audio.js" }}
-    {{ $js := . | resources.Minify | resources.Fingerprint }}
-    <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+  {{- $profile := .Params.profile | default dict -}}
+  {{- $visual := index $profile "visual" | default "" | lower -}}
+  {{- $track := index $profile "track" | default dict -}}
+  {{- $loadAudio := or (eq $visual "album") (and (ne $visual "photo") (index $track "audio")) -}}
+  {{ if $loadAudio }}
+    {{ with resources.Get "js/about-profile-audio.js" }}
+      {{ $js := . | resources.Minify | resources.Fingerprint }}
+      <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+    {{ end }}
   {{ end }}
 {{ end }}
 

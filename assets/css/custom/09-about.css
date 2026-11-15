@@ -332,6 +332,94 @@
   box-shadow: none;
 }
 
+/* 头像叠图：悬停溶成 altImage，离开还原。旋转/阴影挂在叠层容器上，避免两层 picture 各自倾斜 */
+.about-profile-morph {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: var(--page-about-image-radius);
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+  transform: rotate(var(--page-about-image-rotation));
+  transform-origin: center center;
+  transition: transform var(--page-about-image-transition), box-shadow var(--page-about-image-transition);
+}
+
+.about-sidebar-right .about-profile-image--morph:hover .about-profile-morph {
+  transform: rotate(0deg) translateY(var(--page-about-image-hover-offset));
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.18);
+}
+
+.about-sidebar-right .about-profile-image--morph picture,
+.about-sidebar-right .about-profile-image--morph:hover picture,
+.about-sidebar-right .about-profile-image--morph img,
+.about-sidebar-right .about-profile-image--morph:hover img {
+  transform: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.about-profile-morph__base,
+.about-profile-morph__alt {
+  display: block;
+}
+
+.about-profile-morph__alt {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.045);
+  filter: blur(8px) saturate(1.18) brightness(1.06);
+  transition:
+    opacity var(--page-about-morph-duration) var(--page-about-morph-easing),
+    transform var(--page-about-morph-duration) var(--page-about-morph-easing),
+    filter var(--page-about-morph-duration) var(--page-about-morph-easing);
+}
+
+.about-profile-morph__alt picture,
+.about-profile-morph__alt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-profile-morph__base {
+  transition:
+    opacity calc(var(--page-about-morph-duration) * 0.8) var(--page-about-morph-easing),
+    filter calc(var(--page-about-morph-duration) * 0.8) var(--page-about-morph-easing);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-profile-image--morph:hover .about-profile-morph__alt {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0) saturate(1) brightness(1);
+  }
+
+  .about-profile-image--morph:hover .about-profile-morph__base {
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+
+.dark .about-sidebar-right .about-profile-morph {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.dark .about-sidebar-right .about-profile-image--morph:hover .about-profile-morph {
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-profile-morph__base,
+  .about-profile-morph__alt {
+    transform: none;
+    filter: none;
+    transition: opacity 0.2s linear;
+  }
+}
+
 /* 社交图标容器 */
 .about-social-icons {
   display: flex;

@@ -1,0 +1,5 @@
+{{- if .img -}}
+  {{ partial "picture.html" (dict "img" .img "alt" (.alt | default "") "class" (.class | default "about-profile-image") "lazy" false "webp" (.webp | default true)) }}
+{{- else if .path -}}
+  <img src="{{ .path }}" alt="{{ .alt | default "" }}" />
+{{- end -}}
