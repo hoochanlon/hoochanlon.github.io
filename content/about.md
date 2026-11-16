@@ -18,9 +18,9 @@ showTableOfContents: false
 showPagination: false
 profile:
   visual: photo
-  image: imgs/me.jpg
+  image: imgs/ghibli-style-me.jpg
   imageAlt: 胡成龙
-  altImage: imgs/ghibli-style-me.jpg
+  altImage: imgs/me.jpg
   name: 胡成龙
   handle: hoochanlon
   handleUrl: https://github.com/hoochanlon
